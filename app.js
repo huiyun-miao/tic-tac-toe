@@ -16,8 +16,6 @@ function Gameboard() {
     console.log(board.map((r) => r.map((c) => c.getValue())));
 
   const placeMark = (mark, r, c) => {
-    // TODO: if the cell is taken, user should choose anothe cell.
-    // User shouldn't be able to click on the cell that is taken in UI version
     if (board[r][c].getValue() !== 0) return false;
     else {
       board[r][c].addMark(mark);
@@ -41,7 +39,12 @@ function Gameboard() {
     return res1 || res2 || res3;
   };
 
-  return { getBoard, printBoard, placeMark, checkWinner };
+  const isDraw = () => {
+    //This function is used after checkWinner, to make sure there is no winner or no empty cell
+    return board.flat().filter((cell) => cell.getValue() === 0).length === 0;
+  };
+
+  return { getBoard, printBoard, placeMark, checkWinner, isDraw };
 }
 
 function Cell() {
@@ -65,10 +68,20 @@ function GameController() {
     },
   };
 
+  const gameState = {
+    playing: "playing",
+    win: "win",
+    draw: "draw",
+  };
+
   let activePlayer = players.player1;
+  let currentState = gameState.playing;
+
   const board = Gameboard();
 
   const getActivePlayer = () => activePlayer;
+
+  const getGameState = () => currentState;
 
   const switchPlayer = () => {
     activePlayer =
@@ -78,8 +91,16 @@ function GameController() {
   const playRound = (r, c) => {
     let placeMark = false;
     if (board.placeMark(activePlayer.mark, r, c)) {
-      switchPlayer();
+      if (board.checkWinner(activePlayer.mark, r, c)) {
+        currentState = gameState.win;
+      } else if (board.isDraw()) {
+        currentState = gameState.draw;
+      } else {
+        switchPlayer();
+      }
       placeMark = true;
+    } else {
+      console.log("Cell is taken");
     }
     board.printBoard();
     return placeMark;
@@ -88,51 +109,52 @@ function GameController() {
   return {
     playRound,
     getActivePlayer,
+    getGameState,
     getBoard: board.getBoard,
-    checkWinner: board.checkWinner,
   };
 }
 
+const game = GameController();
+
 function ScreenController() {
   const game = GameController();
+  const board = game.getBoard();
   const titleDiv = document.querySelector(".title");
   const boardDiv = document.querySelector(".board");
 
-  function updateScreen() {
-    boardDiv.textContent = "";
-    const board = game.getBoard();
-    const activePlayer = game.getActivePlayer();
+  board.forEach((row, r_index) =>
+    row.forEach((cell, c_index) => {
+      const button = document.createElement("button");
+      button.className = "button";
+      button.textContent = cell.getValue();
 
-    titleDiv.textContent = `${activePlayer.name}'s turn`;
+      button.addEventListener("click", () => {
+        if (game.getGameState() !== "playing") {
+          return;
+        }
+        if (game.playRound(r_index, c_index)) {
+          button.textContent = cell.getValue();
+          updateUI();
+        } else {
+          titleDiv.textContent = "Please place mark on an empty spot";
+        }
+      });
 
-    board.forEach((row, r_index) =>
-      row.forEach((cell, c_index) => {
-        const button = document.createElement("button");
-        button.className = "button";
-        button.textContent = cell.getValue();
+      boardDiv.appendChild(button);
+    }),
+  );
 
-        button.addEventListener("click", () => {
-          if (game.playRound(r_index, c_index)) {
-            button.textContent = cell.getValue();
-            //TODO: check if it's a tie
-            if (game.checkWinner(activePlayer.mark, r_index, c_index)) {
-              console.log(`${activePlayer.name} wins`);
-              titleDiv.textContent = `${activePlayer.name} wins`;
-              return;
-              //TODO: if there is a winner or it's a tie, game will end
-            }
-          } else {
-            titleDiv.textContent = "Please place mark on an empty spot";
-          }
-
-          // updateScreen();
-        });
-        boardDiv.appendChild(button);
-      }),
-    );
+  function updateUI() {
+    if (game.getGameState() === "playing") {
+      titleDiv.textContent = `${game.getActivePlayer().name}'s turn`;
+    } else if (game.getGameState() === "win") {
+      titleDiv.textContent = `${game.getActivePlayer().name} wins`;
+    } else {
+      titleDiv.textContent = "It's a draw";
+    }
   }
 
-  updateScreen();
+  updateUI();
 }
 
 ScreenController();
