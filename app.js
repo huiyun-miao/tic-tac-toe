@@ -24,8 +24,8 @@ function Gameboard() {
   };
 
   const checkWinner = (mark, r, c) => {
-    let res1, res2, res3;
-    res1 = res2 = res3 = true;
+    let res1, res2, res3, res4;
+    res1 = res2 = res3 = res4 = true;
 
     for (let j = 0; j < column; j++) {
       res1 = res1 && board[r][j].getValue() === mark;
@@ -36,7 +36,10 @@ function Gameboard() {
     for (let n = 0; n < row; n++) {
       res3 = res3 && board[n][n].getValue() === mark;
     }
-    return res1 || res2 || res3;
+    for (let i = 0, j = column - 1; i < row; i++, j--) {
+      res4 = res4 && board[i][j].getValue() === mark;
+    }
+    return res1 || res2 || res3 || res4;
   };
 
   const isDraw = () => {
