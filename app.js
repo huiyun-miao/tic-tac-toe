@@ -56,7 +56,10 @@ function Cell() {
   const addMark = (player) => {
     value = player;
   };
-  return { getValue, addMark };
+  const resetCell = () => {
+    value = 0;
+  };
+  return { getValue, addMark, resetCell };
 }
 
 function GameController() {
@@ -102,44 +105,49 @@ function GameController() {
         switchPlayer();
       }
       placeMark = true;
-    } else {
-      console.log("Cell is taken");
     }
+
     board.printBoard();
     return placeMark;
+  };
+
+  const resetGame = () => {
+    board.getBoard().forEach((row) => row.forEach((cell) => cell.resetCell()));
+    currentState = gameState.playing;
+    activePlayer = players.player1;
   };
 
   return {
     playRound,
     getActivePlayer,
     getGameState,
+    resetGame,
     getBoard: board.getBoard,
   };
 }
 
-const game = GameController();
-
 function ScreenController() {
   const game = GameController();
   const board = game.getBoard();
-  const titleDiv = document.querySelector(".title");
+  const stateDiv = document.querySelector(".state");
   const boardDiv = document.querySelector(".board");
+  const resetBtn = document.querySelector(".reset");
 
   board.forEach((row, r_index) =>
-    row.forEach((cell, c_index) => {
+    row.forEach((_, c_index) => {
       const button = document.createElement("button");
-      button.className = "button";
-      button.textContent = cell.getValue();
+      button.className = "cell";
+      button.dataset.row = r_index;
+      button.dataset.column = c_index;
 
       button.addEventListener("click", () => {
         if (game.getGameState() !== "playing") {
           return;
         }
         if (game.playRound(r_index, c_index)) {
-          button.textContent = cell.getValue();
           updateUI();
         } else {
-          titleDiv.textContent = "Please place mark on an empty spot";
+          stateDiv.textContent = "Please place mark on an empty spot";
         }
       });
 
@@ -147,15 +155,27 @@ function ScreenController() {
     }),
   );
 
+  const cellBtns = document.querySelectorAll(".cell");
+
   function updateUI() {
+    cellBtns.forEach((btn) => {
+      const r = Number(btn.dataset.row);
+      const c = Number(btn.dataset.column);
+      btn.textContent = board[r][c].getValue();
+    });
     if (game.getGameState() === "playing") {
-      titleDiv.textContent = `${game.getActivePlayer().name}'s turn`;
+      stateDiv.textContent = `${game.getActivePlayer().name}'s turn`;
     } else if (game.getGameState() === "win") {
-      titleDiv.textContent = `${game.getActivePlayer().name} wins`;
+      stateDiv.textContent = `${game.getActivePlayer().name} wins`;
     } else {
-      titleDiv.textContent = "It's a draw";
+      stateDiv.textContent = "It's a draw";
     }
   }
+
+  resetBtn.addEventListener("click", () => {
+    game.resetGame();
+    updateUI();
+  });
 
   updateUI();
 }
