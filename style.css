@@ -1,7 +1,56 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Roboto, sans-serif;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 2fr 5fr 1fr;
+}
+
+.info,
+.game-container {
+  display: flex;
+  align-items: center;
+}
+
+.game-container {
+  justify-content: center;
+}
+
+.info {
+  justify-content: end;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 48px;
+  font-weight: 900;
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
+
+.state {
+  font-size: 24px;
+  font-weight: 700;
+}
+
 .board {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: 1fr 1fr 1fr;
   width: 300px;
   height: 300px;
+}
+
+.cell {
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.reset {
+  font-size: 18px;
+  font-weight: 700;
 }
