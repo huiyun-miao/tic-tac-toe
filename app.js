@@ -16,7 +16,7 @@ function Gameboard() {
     console.log(board.map((r) => r.map((c) => c.getValue())));
 
   const placeMark = (mark, r, c) => {
-    if (board[r][c].getValue() !== 0) return false;
+    if (board[r][c].getValue() !== "") return false;
     else {
       board[r][c].addMark(mark);
       return true;
@@ -44,20 +44,20 @@ function Gameboard() {
 
   const isDraw = () => {
     //This function is used after checkWinner, to make sure there is no winner or no empty cell
-    return board.flat().filter((cell) => cell.getValue() === 0).length === 0;
+    return board.flat().filter((cell) => cell.getValue() === "").length === 0;
   };
 
   return { getBoard, printBoard, placeMark, checkWinner, isDraw };
 }
 
 function Cell() {
-  let value = 0;
+  let value = "";
   const getValue = () => value;
   const addMark = (player) => {
     value = player;
   };
   const resetCell = () => {
-    value = 0;
+    value = "";
   };
   return { getValue, addMark, resetCell };
 }
@@ -66,11 +66,11 @@ function GameController() {
   const players = {
     player1: {
       name: "Player one",
-      mark: 1,
+      mark: "X",
     },
     player2: {
       name: "Player two",
-      mark: 2,
+      mark: "O",
     },
   };
 
@@ -146,8 +146,6 @@ function ScreenController() {
         }
         if (game.playRound(r_index, c_index)) {
           updateUI();
-        } else {
-          stateDiv.textContent = "Please place mark on an empty spot";
         }
       });
 
@@ -164,11 +162,11 @@ function ScreenController() {
       btn.textContent = board[r][c].getValue();
     });
     if (game.getGameState() === "playing") {
-      stateDiv.textContent = `${game.getActivePlayer().name}'s turn`;
+      stateDiv.textContent = `${game.getActivePlayer().mark} turn`;
     } else if (game.getGameState() === "win") {
-      stateDiv.textContent = `${game.getActivePlayer().name} wins`;
+      stateDiv.textContent = `${game.getActivePlayer().mark} wins!`;
     } else {
-      stateDiv.textContent = "It's a draw";
+      stateDiv.textContent = "It's a draw.";
     }
   }
 
